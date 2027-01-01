@@ -1,0 +1,98 @@
+{
+  "description": "Game Studios checks for local Codex sessions",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/tools/codex/hooks.py\"",
+            "commandWindows": "python \"$(git rev-parse --show-toplevel)/tools/codex/hooks.py\"",
+            "statusMessage": "Load the studio project and session summary",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/tools/codex/hooks.py\"",
+            "commandWindows": "python \"$(git rev-parse --show-toplevel)/tools/codex/hooks.py\"",
+            "statusMessage": "Check Git commands and proposed file changes",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/tools/codex/hooks.py\"",
+            "commandWindows": "python \"$(git rev-parse --show-toplevel)/tools/codex/hooks.py\"",
+            "statusMessage": "Check changed game files and studio skills",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/tools/codex/hooks.py\"",
+            "commandWindows": "python \"$(git rev-parse --show-toplevel)/tools/codex/hooks.py\"",
+            "statusMessage": "Log context compaction",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/tools/codex/hooks.py\"",
+            "commandWindows": "python \"$(git rev-parse --show-toplevel)/tools/codex/hooks.py\"",
+            "statusMessage": "Update the studio session log",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/tools/codex/hooks.py\"",
+            "commandWindows": "python \"$(git rev-parse --show-toplevel)/tools/codex/hooks.py\"",
+            "statusMessage": "Log the start of a studio role",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/tools/codex/hooks.py\"",
+            "commandWindows": "python \"$(git rev-parse --show-toplevel)/tools/codex/hooks.py\"",
+            "statusMessage": "Log the completion of a studio role",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

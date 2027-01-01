@@ -1,5 +1,10 @@
 # Path-Specific Rules
 
+In Codex, [AGENTS.md](../../AGENTS.md) directs the agent to consult the
+applicable rules in this index before working on a path. The [Codex command
+rules](../../.codex/rules/studio.rules) cover common destructive command
+prefixes and grant no permissions.
+
 Rules in `.claude/rules/` carry `paths:` frontmatter. Claude Code loads a
 path-scoped rule **when it READS a file matching one of those globs** — not on
 every tool use, and not when it creates one.

@@ -3,6 +3,9 @@
 ```text
 /
 ├── CLAUDE.md                    # Master configuration
+├── AGENTS.md                    # Codex workflow instructions
+├── .agents/skills/              # Codex entries for the shared studio skills
+├── .codex/                      # Codex roles, optional hooks and command rules
 ├── project.yaml                 # Machine-readable project config — engine, modes, stage (source of truth)
 ├── .claude/                     # Agent definitions, skills, hooks, rules, docs
 ├── <code root>/                 # Game source code — THE PATH IS ENGINE-SPECIFIC, see below

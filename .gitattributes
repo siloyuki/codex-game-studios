@@ -27,3 +27,10 @@
 # .gitattributes governs the INDEX. It does not retro-fix a working tree that
 # predates the rule -- run `git add --renormalize .` for that.
 .claude/**/*.md text eol=lf
+
+# Keep the generated Codex adapters reproducible across checkouts.
+.agents/**/*.md text eol=lf
+.agents/**/*.yaml text eol=lf
+.codex/**/*.toml text eol=lf
+.codex/**/*.rules text eol=lf
+tools/codex/*.py text eol=lf

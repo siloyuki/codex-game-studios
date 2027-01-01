@@ -25,6 +25,20 @@ you write. Driven by `/skill-test` and `/skill-improve`.
 
 ---
 
+## Codex integration tests
+
+From the project root, use Python 3.11+ and Bash to run the checks.
+
+```bash
+python3 tools/codex/sync.py --check
+python3 -m unittest discover -s studio-tests/codex -v
+```
+
+These tests cover the adapters, hooks, config resolution and browser replay.
+With the Codex CLI installed, they also check native skill and role discovery
+and hook registration using a temporary Codex home. No model access is needed.
+Review skipped tests for missing tools or browser restrictions.
+
 ## What's in here
 
 ```

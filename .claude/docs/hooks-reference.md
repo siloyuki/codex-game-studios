@@ -1,6 +1,26 @@
 # Active Hooks
 
-Hooks are configured in `.claude/settings.json` and fire automatically:
+## Codex
+
+In a trusted project, review [the hook definitions](../../.codex/hooks.json)
+and [the adapter](../../tools/codex/hooks.py) before enabling hooks with `/hooks`.
+The adapter reuses the shell validators listed below.
+
+- `SessionStart` loads local context and documentation gaps. It skips the
+  background update check. `PreCompact`, `Stop`, `SubagentStart` and
+  `SubagentStop` maintain session and agent logs.
+- `PreToolUse` checks shell commands for Git operations. For `apply_patch` it
+  protects sensitive files, checks additions, and previews registry changes
+  when each hunk has a unique match. Ambiguous previews produce a warning.
+- `PostToolUse` checks files updated by `apply_patch`, asset data and shared
+  skills. It can report a problem after an edit. It cannot undo the edit.
+
+Shell writes bypass patch checks. Use the section and artifact checks in
+[AGENTS.md](../../AGENTS.md) for large reads and delegated outputs.
+
+## Claude Code
+
+Claude Code loads `.claude/settings.json` and runs the following hooks.
 
 | Hook | Event | Trigger | Action |
 | ---- | ----- | ------- | ------ |

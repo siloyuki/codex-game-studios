@@ -204,6 +204,8 @@ checklist_rows() { # the brief checklist: each Features item, First minute and C
     function add(k, t) { gsub(/^[ \t]+|[ \t]+$/, "", t); if (t == "" || t ~ /^([A-Za-z]+: )?\[/) return; n++; id[n] = k (++c[k]); tx[n] = t
       if (k == "F") { nf++; fid[nf] = id[n]; ftx[nf] = tolower(t) } }
     function beats(k, s,   a, m, i, b) { # a sentence a beat; one going on in lower case ("Strong hit!" when) is the same beat
+      # Brief provenance labels describe a sentence and are never steps to play.
+      gsub(/[ \t]*\*\((guessed|provisional|inferred \(strong\)|you said)\)\*/, "", s)
       gsub(/[.!?]["'"'"')]* +/, "&\n", s); m = split(s, a, "\n"); b = ""
       for (i = 1; i <= m; i++) { if (b != "" && a[i] ~ /^[a-z]/) b = b a[i]; else { add(k, b); b = a[i] } }
       add(k, b) }

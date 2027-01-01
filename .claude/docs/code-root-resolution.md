@@ -62,7 +62,7 @@ which check did not run. Never report zero hits. For an invalid
 `resolve_code_root` gives in its third field.
 
 **A root of `.`** (the project root itself) never scans the framework's own
-folders: `.claude`, `.git`, `production`, `design`, `docs`, `tests`,
+folders: `.claude`, `.agents`, `.codex`, `.git`, `production`, `design`, `docs`, `tests`,
 `studio-tests`, `prototypes`, `tools`, `node_modules` and `dist`. The hooks use
 `code_root_filter` and `code_root_find` from `yaml-helper.sh` for this; a skill
 that globs the root leaves those folders out the same way.

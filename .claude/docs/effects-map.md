@@ -1738,7 +1738,7 @@ like every `engine.*` key it is shared by the team, never read from
 `code-markers.sh` and the skills that read its `code_root` row)
 
 A value that cannot be used — no such folder, different capitals on disk, `..`,
-an absolute path, or a framework folder (`.claude`, `.git`, `production`,
+an absolute path, or a framework folder (`.claude`, `.agents`, `.codex`, `.git`, `production`,
 `design`, `docs`, `tests`, `studio-tests`, `prototypes`) — makes the code root
 **invalid**, and every code check reports NOT ASSESSED with the reason. It never
 falls back to the engine's folder: a typo that read `src/` instead would scan

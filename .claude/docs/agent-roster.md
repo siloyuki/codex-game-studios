@@ -5,7 +5,11 @@ The following agents are available. Each has a dedicated definition file in
 spans multiple domains, the coordinating agent (usually `producer` or the
 domain lead) should delegate to specialists.
 
-Which model an agent runs on is set by the `model:` line in its own file;
+In Codex, the same names are available as project roles under `.codex/agents/`
+when the project is trusted. They inherit the session model and permissions.
+See [Using Codex](../../README.md#using-codex).
+
+In Claude Code, the model is set by the `model:` line in each agent's file.
 `model-tiers.md` lists the agents that pin one. Every other agent runs on the
 session's model.
 

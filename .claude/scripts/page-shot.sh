@@ -42,6 +42,8 @@
 #   -h, --help     this text
 # PAGE_SHOT_BROWSER, when set, is the browser to use; otherwise the usual places are searched,
 # with a headless shell last.
+# Linux and WSL can keep missing Chromium libraries in the script repository's
+# gitignored .scratch/browser-libs/ directory. Never load them from a --root override.
 # PAGE_SHOT_TIMEOUT, when set, is the seconds a run may take before it is stopped; default 60.
 # A shot stopped there with no picture is taken once more in real time: no page time budget, so
 # the picture comes when the page has loaded, or at Chrome's --timeout (half the cap) if it has
@@ -210,7 +212,7 @@ TO=""; command -v timeout >/dev/null 2>&1 && TO="timeout $_to"
 # ("Aborted") out of the rows. TIME is the page time budget, or for the real-time retry the
 # real-time cap (Chrome's --timeout: the picture at load, or then if the page has not loaded).
 TIME="--virtual-time-budget=$WAIT"
-shoot() {
+shoot_once() {
   rm -f "$OUT"
   ( $TO "$1" --headless=new --user-data-dir="$(native "$PROFILE")" --no-first-run \
       --no-default-browser-check --hide-scrollbars --enable-logging=stderr --v=0 $GL \
@@ -218,10 +220,20 @@ shoot() {
       --window-size="${SIZE%x*},${SIZE#*x}" $TIME \
       --screenshot="$(native "$OUT")" "$URL" 2>"$LOG" >/dev/null; exit $? ) 2>/dev/null
 }
+shoot() {
+  shoot_once "$1"
+  local rc=$? libs="$HERE/../../.scratch/browser-libs"
+  if [ "$rc" = 127 ] && [ "${1##*/}" = chrome-headless-shell ] &&
+     [ -d "$libs" ] && grep -q 'error while loading shared libraries:' "$LOG"; then
+    LD_LIBRARY_PATH="$libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" shoot_once "$1"
+    return $?
+  fi
+  return "$rc"
+}
 # How the last try stopped, from its exit status (124 is the timeout's) and its first FATAL line.
 how_stopped() {
   if [ "$RC" -gt 128 ]; then _h="signal $((RC - 128))"; else _h="exit $RC"; fi
-  _f=$(awk '/:FATAL:/ { l = $0; sub(/^\[[^]]*:FATAL:/, "", l); sub(/\] /, ": ", l); gsub(/\t/, " ", l); print l; exit }' "$LOG")
+  _f=$(awk '/:FATAL:|error while loading shared libraries:/ { l = $0; sub(/^\[[^]]*:FATAL:/, "", l); sub(/\] /, ": ", l); gsub(/\t/, " ", l); print l; exit }' "$LOG")
   printf 'the browser stopped without a picture (%s)%s' "$_h" "${_f:+: $_f}"
 }
 shoot "$BROWSER"; RC=$?

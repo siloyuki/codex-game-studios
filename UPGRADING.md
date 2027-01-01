@@ -35,6 +35,13 @@ of the template to the next.
 
 ## Upgrade Strategies
 
+**For projects using Codex**, preserve `AGENTS.md`, `.agents/`, `.codex/`,
+`tools/codex/` and `studio-tests/codex/` when merging template updates. Review
+changes to shared helpers under `.claude/` as well. After merging skills and
+roles, run `python3 tools/codex/sync.py` and the
+[integration checks](studio-tests/README.md#codex-integration-tests).
+Review changed hook definitions with `/hooks` in a fresh Codex session.
+
 There are four ways to pull in template updates. Choose based on how your
 repo is set up.
 

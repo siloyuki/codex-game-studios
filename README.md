@@ -1,7 +1,7 @@
 <p align="center">
-  <h1 align="center">Claude Code Game Studios</h1>
+  <h1 align="center">Game Studios for Codex and Claude Code</h1>
   <p align="center">
-    Describe a game. Claude Code asks a few questions, writes a one-page brief,
+    Describe a game. Claude Code or Codex asks a few questions, writes a one-page brief,
     and builds a playable browser game from it.
     <br />
     Then you change it, grow it and finish it, one step at a time.
@@ -11,15 +11,23 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Built for Claude Code"></a>
+  <a href="#using-codex"><img src="https://img.shields.io/badge/Codex-supported-166534" alt="Codex support"></a>
   <a href="https://www.buymeacoffee.com/donchitos3"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20this%20project-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
   <a href="https://github.com/sponsors/Donchitos"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Support%20this%20project-ea4aaa?logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"></a>
 </p>
 
 ---
 
+**Using Codex?** [Start here](#using-codex) · [한국어 사용 안내](docs/CODEX.ko.md)
+
+This edition adds Codex support to [Donchitos's Claude Code Game Studios
+v1.3.0](https://github.com/Donchitos/Claude-Code-Game-Studios/tree/v1.3.0)
+and keeps the shared game development workflows under the [MIT license](LICENSE).
+
 ## Make me a game
 
-Open Claude Code in a copy of this repository and say what you want:
+Open this repository and describe what you want. In Codex, type
+`$prototype a fishing game where the rare fish only bite at dusk`. In Claude Code, use
 
 ```
 /prototype a fishing game where the rare fish only bite at dusk
@@ -34,8 +42,7 @@ Open Claude Code in a copy of this repository and say what you want:
    left for later. You read it and say Build it, or change something first.
 3. **A first build.** A browser game in `prototypes/<name>/` that opens with a
    double-click: every figure drawn, no emoji art, no copy of another game, and
-   not trivially easy. Your session builds it at its own effort ("build it at
-   medium" is cheaper and thinner).
+   not trivially easy. Codex uses the session's model and effort settings.
 4. **Checked before you get it.** A few scripted key presses in a headless
    browser show it opens with no errors and responds; text that is too small,
    overlapping or off screen and screens that freeze are fixed in one round; and
@@ -85,6 +92,7 @@ clutter, not evidence.
 
 ## Table of Contents
 
+- [Using Codex](#using-codex)
 - [Getting Started](#getting-started)
 - [Engines](#engines)
 - [Configuration](#configuration)
@@ -95,13 +103,64 @@ clutter, not evidence.
 - [Design Philosophy](#design-philosophy)
 - [Customization](#customization)
 - [Platform Support](#platform-support)
-- [Community](#community)
-- [Supporting This Project](#supporting-this-project)
+- [Upstream community](#upstream-community)
+- [Supporting the original project](#supporting-the-original-project)
 - [License](#license)
 
 ---
 
+## Using Codex
+
+Use a checkout that includes `AGENTS.md`, `.agents/`, `.codex/` and `.claude/`.
+Open a fresh Codex session in its root. You need Git, Bash, Python 3 and
+[Codex](https://developers.openai.com/codex/cli/). For browser checks, have
+Chrome, Chromium, Edge or Playwright's Chromium headless shell available
+in the same environment. On Windows, WSL is the tested route. Some Codex
+sandboxes restrict Chromium. Use per-command approval where available or
+run the browser check in a local terminal with permission to launch it.
+
+```bash
+git clone https://github.com/siloyuki/codex-game-studios.git my-game
+cd my-game
+codex
+```
+
+Already in this checkout? Run only `codex`. For a separate game, check
+`git remote -v` and point `origin` at your game's repository before pushing.
+
+Type one of these **in Codex**, or describe your game in your own words.
+
+```text
+$start
+$prototype a tiny fishing game where rare fish only bite at dusk
+$next-step
+$project-settings modes.rigor
+$setup-engine web
+```
+
+Use `$name` for the studio's `/name` examples throughout this README. The
+[skill picker](https://developers.openai.com/codex/skills/) lists 75 workflows
+and three aliases. The same project data, procedures and helpers serve both
+clients. No Claude installation, global skill installation or generation step
+is needed.
+
+Review and trust the project to enable its 49 [custom roles](https://developers.openai.com/codex/subagents/)
+and command rules. In the CLI use `/hooks` to review the optional
+[local hooks](https://developers.openai.com/codex/hooks/). They add session
+context, logging, Git validation and checks for `apply_patch`. Shell writes
+and reads have different coverage. The studio follows Codex's permissions
+and model selection. Claude's status line, tool permissions, model pins and
+automatic worktree creation stay specific to Claude Code.
+
+To maintain the integration, edit the shared files in `.claude/`, then run
+`python3 tools/codex/sync.py` to refresh entries. Verify them with
+`python3 tools/codex/sync.py --check`. The integration tests use Python 3.11+
+and run with `python3 -m unittest discover -s studio-tests/codex -v`.
+They exercise CLI discovery without a model request and use temporary game files.
+
 ## Getting Started
+
+For Codex, follow [Using Codex](#using-codex) above. These setup steps cover Claude Code.
 
 ### Prerequisites
 
@@ -118,7 +177,7 @@ Hooks fail gracefully if optional tools are missing — you just lose validation
 
 1. **Clone or use as template**:
    ```bash
-   git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game
+   git clone https://github.com/siloyuki/codex-game-studios.git my-game
    cd my-game
    ```
 
@@ -215,6 +274,9 @@ versions, and which files are safe to overwrite vs. which need a manual merge.
 
 ```
 CLAUDE.md                           # Master configuration
+AGENTS.md                           # Codex instructions and workflow routing
+.agents/skills/                     # Codex skill entries backed by .claude/skills/
+.codex/                             # Codex roles, optional hooks and command rules
 project.yaml                        # Project settings: engine, modes, goal
 .claude/
   settings.json                     # Hooks, permissions, safety rules
@@ -242,6 +304,7 @@ design/                             # The game brief, GDDs, narrative docs, leve
 docs/                               # Technical documentation, ADRs, engine references
 tests/                              # Test suites (unit, integration, performance, playtest)
 tools/                              # Build and pipeline tools
+  codex/                            # Adapter generator and hook translation
 production/                         # Sprint plans, milestones, release tracking
 studio-tests/                       # QA for the skills and agents themselves — see below
 ```
@@ -496,14 +559,14 @@ This is a **template**, not a locked framework. Everything is meant to be custom
 
 Primary development on **Windows 10** with Git Bash. The hooks and scripts are also tested on **macOS** — its stock bash 3.2 and BSD tools, with and without `jq` — and on **Linux**. All hooks use POSIX-compatible patterns (`grep -E`, not `grep -P`) and include fallbacks for missing tools. The `notify.sh` hook uses PowerShell for Windows toast notifications and is a no-op elsewhere — desktop notifications on macOS/Linux are not yet wired. Please file issues for any platform-specific breakage.
 
-## Community
+## Upstream community
 
 - **Discussions** — [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions) for questions, ideas, and showcasing what you've built
 - **Issues** — [Bug reports and feature requests](https://github.com/Donchitos/Claude-Code-Game-Studios/issues)
 
 ---
 
-## Supporting This Project
+## Supporting the original project
 
 Claude Code Game Studios is free and open source. If it saves you time or helps you ship your game, consider supporting continued development:
 
@@ -520,7 +583,7 @@ Sponsorships help fund time spent maintaining skills, adding new agents, keeping
 
 ---
 
-*Built for Claude Code. Maintained and extended — contributions welcome via [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions).*
+*Originally built by [Donchitos](https://github.com/Donchitos/Claude-Code-Game-Studios) for Claude Code. This edition also supports Codex.*
 
 ## License
 

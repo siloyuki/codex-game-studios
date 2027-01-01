@@ -2,6 +2,10 @@
 
 75 slash commands organized by phase. Type `/` in Claude Code to access any of them.
 
+In [Codex](../../README.md#using-codex), type `$` followed by the same name.
+For example, `/prototype` becomes `$prototype`. The entries in `.agents/skills/`
+load the shared procedures and references in `.claude/skills/`.
+
 > **Renamed in 1.3.0:** `/help` is now `/next-step`, `/settings` is now
 > `/project-settings` and `/changelog` is now `/write-changelog`, because other
 > AI tools keep those three names for commands of their own. The old names still

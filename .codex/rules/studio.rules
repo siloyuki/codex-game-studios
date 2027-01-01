@@ -1,0 +1,42 @@
+# Common direct command forms from .claude/settings.json. No permission grants.
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Keep uncommitted game work. Inspect git status and restore individual files with approval.",
+    match = ["git reset --hard HEAD"],
+    not_match = ["git reset --soft HEAD"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["-f", "--force", "--force-with-lease", "-uf"]],
+    decision = "forbidden",
+    justification = "Do not rewrite shared game history. Push a separate branch if requested.",
+    match = ["git push --force origin main"],
+    not_match = ["git push origin main"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean", ["-f", "--force", "-df", "-fd", "-fx", "-xf", "-dfx", "-fdx", "-xdf", "-dxf", "-dXf", "-Xdf", "-qf"]],
+    decision = "forbidden",
+    justification = "Inspect untracked assets with git clean -n before choosing individual files to remove.",
+    match = ["git clean -dfx"],
+    not_match = ["git clean -nd"],
+)
+
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr", "-Rf", "-fR"]],
+    decision = "forbidden",
+    justification = "Check the paths and remove only the intended files.",
+)
+
+prefix_rule(
+    pattern = ["sudo"],
+    decision = "forbidden",
+    justification = "Use project-local tools without privilege escalation.",
+)
+
+prefix_rule(
+    pattern = ["chmod", "777"],
+    decision = "forbidden",
+    justification = "Grant only the access required.",
+)
