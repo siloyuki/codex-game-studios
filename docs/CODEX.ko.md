@@ -83,25 +83,56 @@ CLI에서 `/hooks`를 열어 [훅 정의](../.codex/hooks.json)와
 - **스킬이 보이지 않을 때** `.agents/`, `.codex/`, `.claude/`가 모두 있는지 확인하고
   최상위 폴더에서 새 세션을 엽니다. 다른 저장소에서 이 기능을 쓰려면 원본
   도구 및 템플릿까지 포함된 이 작업 사본을 사용합니다.
-- **브라우저 자동 검사**는 같은 환경에서 실행되는 Chrome, Chromium, Edge 또는
-  Playwright의 Chromium headless shell이 필요합니다. `bash .claude/scripts/page-shot.sh --which`로
-  선택한 실행 파일을 확인합니다. 다른 경로를 쓰려면 실행 전에
-  `PAGE_SHOT_BROWSER` 환경변수를 지정합니다. WSL에서는 리눅스용 브라우저가 필요합니다.
-  실행 파일이 있어도 공유 라이브러리가 빠지면 검사에 실패할 수 있습니다.
-  `ldd "$(bash .claude/scripts/page-shot.sh --which)" | grep 'not found'`로
-  누락된 항목을 확인할 수 있습니다. Ubuntu 24.04에서는 `libnspr4`, `libnss3`,
-  `libasound2t64`가 필요할 수 있습니다. 리눅스용 `chrome-headless-shell`이
-  라이브러리 누락으로 종료되면
-  `.scratch/browser-libs/`에 직접 준비한 신뢰할 수 있는 라이브러리로 한 번 더 시도합니다.
-  이 폴더는 Git에 포함되지 않습니다. 새 환경에서는 해당 환경에 맞는 의존성을 준비합니다.
-  이 방식은 새로 생성한 웹 프로젝트의 Playwright 검사에도 적용됩니다.
 - **브라우저 실행 권한**이 제한된 Codex `:workspace` 환경에서는 Chromium이
   `Operation not permitted`로 종료될 수 있습니다. 이때는 해당 검사 명령에 한해
   실행을 승인하거나, 브라우저를 실행할 수 있는 WSL 터미널에서 같은 명령을 실행합니다.
   실행할 수 없는 항목은 `NOT ASSESSED`로 표시합니다. 샌드박스 설정은 유지합니다.
 - **웹 프로젝트로 확장**하려면 Node.js와 npm이 필요합니다. `$setup-engine web`에서
   사용하는 버전은 `bash .claude/scripts/web-scaffold.sh --dry-run`으로 확인합니다.
-- **업데이트 및 검증**은 아래 명령으로 진행합니다. 게임을 시작할 때마다 실행할 필요는 없습니다.
+
+### 브라우저 준비
+
+브라우저 자동 검사에는 Chrome, Chromium, Edge 또는 Playwright의 Chromium
+headless shell이 필요합니다. WSL에서는 리눅스용 브라우저를 사용합니다.
+`bash .claude/scripts/page-shot.sh --which`로 선택된 실행 파일을 확인합니다.
+다른 경로를 사용하려면 `PAGE_SHOT_BROWSER` 환경변수를 지정합니다.
+
+브라우저나 공유 라이브러리가 없고 Node.js와 npm을 사용할 수 있다면
+[Playwright 설치 방법](https://playwright.dev/docs/browsers#install-system-dependencies)에 따라
+아래 명령으로 준비할 수 있습니다. 패키지를 내려받고 시스템 의존성을 설치하므로
+관리자 권한이 필요할 수 있습니다. 이 명령은 자동으로 실행되지 않습니다.
+
+```bash
+npx playwright install --with-deps --only-shell chromium
+```
+
+**시스템 패키지를 설치할 수 없는 Ubuntu 24.04 환경**에서 이미
+`chrome-headless-shell`이 있으면 `ldd "$(bash .claude/scripts/page-shot.sh --which)" | grep 'not found'`로
+누락된 라이브러리를 확인합니다. 예를 들어 `libnspr4.so`, `libnss3.so`,
+`libnssutil3.so`, `libasound.so.2`가 없으면 프로젝트 최상위 폴더에서 아래처럼 준비합니다.
+APT 패키지 목록이 오래되어 다운로드에 실패하면 패키지 목록을 갱신한 뒤 다시 시도합니다.
+
+```bash
+(
+  set -e
+  mkdir -p .scratch/browser-libs
+  work=$(mktemp -d .scratch/browser-packages.XXXXXX)
+  (
+    cd "$work"
+    apt-get download libnspr4 libnss3 libasound2t64
+    for package in *.deb; do dpkg-deb -x "$package" unpacked; done
+  )
+  cp -a "$work"/unpacked/usr/lib/*-linux-gnu/. .scratch/browser-libs/
+)
+```
+
+라이브러리 누락으로 헤드리스 셸 실행이 실패할 때만 `.scratch/browser-libs/`를
+사용합니다. 자동 화면 검사와 새 웹 프로젝트의 Playwright 검사에 적용됩니다.
+이 폴더는 Git에 포함되지 않으므로 새 작업 사본에서는 다시 준비해야 합니다.
+
+### 업데이트 및 검증
+
+게임을 시작할 때마다 실행할 필요는 없습니다.
 
 ```bash
 # 원본 스킬·역할의 메타데이터나 사전 조회 명령을 변경한 뒤에만 실행
@@ -114,8 +145,8 @@ python3 tools/codex/sync.py --check
 python3 -m unittest discover -s studio-tests/codex -v
 ```
 
-검사에는 모델 호출이 필요 없습니다. Codex CLI와 브라우저가 없으면 해당 검사가
-건너뛰어지므로 결과의 `skipped` 항목도 확인합니다. 원본 절차는 `.claude/skills/`,
+검사에는 모델 호출이 필요 없습니다. Codex CLI나 브라우저 또는 필수 라이브러리가
+없으면 해당 검사를 건너뛰므로 결과의 `skipped` 항목도 확인합니다. 원본 절차는 `.claude/skills/`,
 역할은 `.claude/agents/`에서 수정합니다. 생성기가 관리하지 않는 사용자 파일과
 더 이상 쓰이지 않는 파일은 자동으로 삭제하지 않습니다.
 

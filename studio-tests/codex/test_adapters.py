@@ -200,6 +200,11 @@ class Adapters(unittest.TestCase):
                                   "Enter wait:0.3 KeyP wait:1.5 KeyP wait:0.5"],
                                  capture_output=True, encoding="utf-8", timeout=45)
             result = run.stdout
+            missing = re.search(
+                r"^not_assessed\tscripted run\t.*error while loading shared libraries: ([^:\n]+):",
+                result, re.M)
+            if run.returncode == 3 and missing:
+                self.skipTest(f"browser needs {missing[1]}, replay NOT ASSESSED (see README.md)")
             if run.returncode == 3 and re.search(
                     r"^not_assessed\tscripted run\t.*sandbox.*Operation not permitted", result, re.M):
                 self.skipTest("sandbox denied Chromium launch, browser replay NOT ASSESSED")

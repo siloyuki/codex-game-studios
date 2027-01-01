@@ -128,6 +128,14 @@ codex
 Already in this checkout? Run only `codex`. For a separate game, check
 `git remote -v` and point `origin` at your game's repository before pushing.
 
+On Linux or WSL, check the selected browser with
+`bash .claude/scripts/page-shot.sh --which`. With Node.js and npm, you can
+[install the headless browser and its dependencies](https://playwright.dev/docs/browsers#install-system-dependencies)
+using `npx playwright install --with-deps --only-shell chromium`. This downloads
+packages and can require administrator access. The studio never runs it
+automatically. See the [WSL notes](docs/CODEX.ko.md#브라우저-준비) for a
+project-local option.
+
 Type one of these **in Codex**, or describe your game in your own words.
 
 ```text
